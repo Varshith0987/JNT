@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Jobify</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="page-header">
+            <p class="eyebrow">Jobify Administration</p>
+            <h1>Hiring Dashboard</h1>
+            <p>Welcome, <strong>{{ username }}</strong>. <mark>Admin</mark></p>
+            <p>Manage hiring drives, job notifications, and candidate applications.</p>
+        </header>
+        <nav class="dashboard-actions" aria-label="Admin actions">
+            <a class="btn" href="{% url 'open_add_job' %}">Post a New Job</a>
+            <a class="btn" href="{% url 'show_job' %}">Show All Jobs</a>
+            <a class="btn" href="#">View Candidate Applications</a>
+            <a class="btn btn-secondary" href="{% url 'signout' %}">Log Out</a>
+        </nav>
+    </main>
+</body>
+</html>

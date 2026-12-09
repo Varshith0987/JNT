@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ job.job_title }} | {{ job.company_name }}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="details-body">
+    <header class="nav-bar details-nav">
+        <div class="details-nav-title">
+            <h1>Job Details</h1>
+            <small>Logged in as: {{ username|default:"Guest" }}</small>
+        </div>
+        <nav class="nav-links" aria-label="Job details navigation">
+            <a href="{% url 'job_seeker_home' username %}" class="btn-nav">Back to jobs</a>
+            <a href="{% url 'saved_jobs' username %}" class="btn-nav">Saved jobs</a>
+            <a href="{% url 'application_history' username %}" class="btn-nav">My applications</a>
+            <a href="{% url 'signout' %}" class="btn-nav btn-nav-logout">Log out</a>
+        </nav>
+    </header>
+
+    <main class="details-card">
+        <section class="job-header">
+            {% if job.company_logo %}
+            <img src="{{ job.company_logo }}" alt="{{ job.company_name }} logo" class="company-logo">
+            {% else %}
+            <div class="company-logo company-logo-fallback" aria-hidden="true">{{ job.company_name|first }}</div>
+            {% endif %}
+            <div class="job-heading">
+                <h2>{{ job.job_title }}</h2>
+                <h4>{{ job.company_name }}</h4>
+                <div class="job-badges">
+                    <span class="badge {% if job.job_status == 'Active' %}badge-active{% else %}badge-closed{% endif %}">
+                        {{ job.job_status }}
+                    </span>
+                    <span class="badge {% if job.employment_type == 'Full-Time' %}badge-fulltime{% elif job.employment_type == 'Internship' %}badge-internship{% else %}badge-parttime{% endif %}">
+                        {{ job.employment_type }}
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- JobNotification Field Details -->
+        <dl class="job-details-grid">
+            <div class="detail-row">
+                <dt class="detail-label">Job Role</dt>
+                <dd class="detail-value"><strong>{{ job.job_role }}</strong></dd>
+            </div>
+            <div class="detail-row">
+                <dt class="detail-label">Company Name</dt>
+                <dd class="detail-value">{{ job.company_name }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt class="detail-label">Job Location</dt>
+                <dd class="detail-value">{{ job.job_location }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt class="detail-label">Employment Type</dt>
+                <dd class="detail-value">{{ job.employment_type }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt class="detail-label">Salary / Package</dt>
+                <dd class="detail-value"><strong>{{ job.salary }}</strong></dd>
+            </div>
+            <div class="detail-row">
+                <dt class="detail-label">Experience Required</dt>
+                <dd class="detail-value">{{ job.experience }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt class="detail-label">Required Skills</dt>
+                <dd class="detail-value">{{ job.required_skills }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt class="detail-label">Number of Openings</dt>
+                <dd class="detail-value">{{ job.number_of_openings }} opening{{ job.number_of_openings|pluralize }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt class="detail-label">Application Deadline</dt>
+                <dd class="detail-value">{{ job.deadline|date:"F d, Y"|default:"Ongoing / Rolling" }}</dd>
+            </div>
+
+            {% if job.company_url %}
+            <div class="detail-row">
+                <dt class="detail-label">Company Website</dt>
+                <dd class="detail-value">
+                    <a href="{{ job.company_url }}" target="_blank" rel="noopener noreferrer">{{ job.company_url }}</a>
+                </dd>
+            </div>
+            {% endif %}
+
+            {% if job.apply_link %}
+            <div class="detail-row">
+                <dt class="detail-label">Official Apply Link</dt>
+                <dd class="detail-value">
+                    <a href="{{ job.apply_link }}" target="_blank" rel="noopener noreferrer">{{ job.apply_link }}</a>
+                </dd>
+            </div>
+            {% endif %}
+        </dl>
+
+        <section class="job-description">
+            <h3>Full Job Description</h3>
+            <div class="description-content">{{ job.job_description }}</div>
+        </section>
+
+        <!-- Application / Bookmark Actions -->
+        <div class="detail-actions">
+            {% if is_applied %}
+                <span class="action-status badge-fulltime">Already Applied</span>
+            {% else %}
+                <a href="{% url 'apply_job' job.id username %}" class="btn btn-success">Apply for this Job</a>
+            {% endif %}
+
+            {% if is_saved %}
+                <span class="action-status badge-active">Bookmarked in Saved Jobs</span>
+            {% else %}
+                <a href="{% url 'save_job' job.id username %}" class="btn btn-save">Save / Bookmark Job</a>
+            {% endif %}
+
+            {% if job.apply_link and job.apply_link != '#' %}
+                <a href="{{ job.apply_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal">
+                    Visit Company Portal ↗
+                </a>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Job Notification | Jobify</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="page-header">
+            <p class="eyebrow">Job Notification</p>
+            <h1>Post New Job</h1>
+            <p>Where your next great hire begins.</p>
+        </header>
+        <form method="post" action="{% url 'add_job' %}">
+        {% csrf_token %}
+        <div>
+        <label for="job_title">Job_title: *</label>
+        <input type="text" id="job_title" name="job_title" required placeholder="Eg:Developer"><br><br>
+        </div>
+        <div>
+        <label for="company_name">Company_Name: *</label>
+        <input type="text" id="company_name" name="company_name" required placeholder="Eg:xyz company"><br><br>
+        </div>
+        <div>
+        <label for="job_role">Job_Role: *</label>
+        <input type="text" id="job_role" name="job_role" required placeholder="Eg:Python developer"><br><br>
+        </div>
+        <div>
+        <label for="employment_type">Employment Type: *</label>
+        <select id="emploment_type" name="employment_type" required>
+            <option value="Full-Time">Full-Time</option>
+            <option value="Part-Time">Part-Time</option>
+            <option value="Contract">Contract</option>
+            <option value="Internship">Internship</option>
+            <option value="Temporary">Temporary</option>
+
+        </select><br><br>
+        </div>
+        <div>
+        <label for="experience" >Experience: *</label>
+        <input type="text" id="experience" name="experience" required placeholder="Eg:0-2years,3+ years"><br><br>
+        </div>
+        <div>
+        <label for="job_location">Job Location: *</label>
+        <input type="text" id="job_location" name="job_location" required placeholder="Eg:Banglore"><br><br>
+        </div>
+        <div>
+        <label for="salary">Salary: *</label>
+        <input type="number" id="salary" name="salary" required placeholder="Eg:300000-500000"><br><br>
+        </div>
+        <div>
+        <label for="number_of_openings">Number of Openings: *</label>
+        <input type="number" id="number_of_openings" name="number_of_openings" required><br><br>
+        </div>
+        <div>
+        <label for="deadline">Deadline: *</label>
+        <input type="date" id="deadline" name="deadline" required placeholder="Eg:12-02-2026"><br><br>
+        </div>
+
+        <div>
+        <label for="job_status">Job Status: *</label>
+        <select id="job_status" name="job_status" required>
+            <option value="Active">Active</option>
+            <option value="Expired">Closed</option>
+            <option value="OnHold">Paused</option>
+        </select><br><br>
+        </div>
+        <div>
+        <label for="required_skills">Required Skills: *</label>
+        <input type="text" id="required_skills" name="required_skills" required placeholder="Eg: java,Python,etc."><br><br>
+        </div>
+        <div>
+        <label for="company_url">Company URL: *</label>
+        <input type="url" id="company_url" name="company_url" required ><br><br>
+        </div>
+        <div>
+            <label for="company_logo">Company Logo / Banner URL</label>
+            <input type="url" id="company_logo" name="company_logo" placeholder="https://example.com/logo.png" value="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=80">
+        </div>
+        <br>
+        <div>
+        <label for="apply_link">Apply Link: *</label>
+        <input type="url" id="apply_link" name="apply_link" required><br>
+        </div>
+        <br>
+        <br>
+        <div>
+        <label for="job-description">Job Description *</label>
+        <textarea id="job-description" name="job_description" rows="6" cols="50" placeholder="Enter role responsibilities, qualifications, and details..." required></textarea>
+        </div>
+        <br>
+        <br>
+        <div>
+        <button type="submit">Post Job Notification</button>
+        </div>
+    
+        </form>
+        <a class="btn btn-secondary" href="{% url 'admin_home' %}">Back to Admin Dashboard</a>
+    </main>
+    
+</body>
+</html>

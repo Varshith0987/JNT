@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGNUP Page </title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <form action = "{% url 'signup' %}" method="post">
+        {% csrf_token %}
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required placeholder="Enter your name"><br><br>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="Enter your password">
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="Enter your email address">
+
+            <label for="mobile">Phone</label>
+            <input type="tel" id="mobile" name="mobile" required placeholder="Enter your phone number">
+
+            <label for="address">Address</label>
+            <input type="text" id="address" name="address" required placeholder="Enter your address">
+        <br><br>
+        <button type="submit">Sign in</button>
+        <button type="reset">Cancel</button>
+
+    </form>
+    
+</body>
+</html>

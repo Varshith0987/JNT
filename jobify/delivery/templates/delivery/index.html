@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>JOBIFY - Welcome Page</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body>
+
+    <div class="welcome-container">
+
+        <h1>Welcome to JOBIFY</h1>
+
+        <p class="tagline">
+            Your Career Journey Starts Here!
+        </p>
+
+        <div class="section">
+            <h3>New to JOBIFY?</h3>
+            <a href="{% url 'open_signup' %}" class="btn">
+                Sign Up
+            </a>
+        </div>
+
+        <div class="section">
+            <h3>Already have an account?</h3>
+            <a href="{% url 'open_signin' %}" class="btn">
+                Sign In
+            </a>
+        </div>
+
+        <p class="footer">
+            © 2026 JOBIFY | Connecting Talent With Opportunities
+        </p>
+
+    </div>
+
+</body>
+</html>
