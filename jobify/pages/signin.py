@@ -1,3 +1,5 @@
+import os
+import sqlite3
 import requests
 import streamlit as st
 
@@ -9,6 +11,8 @@ st.set_page_config(
 )
 
 DJANGO_URL = "http://127.0.0.1:8000"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB_PATH = os.path.join(BASE_DIR, "db.sqlite3")
 
 st.markdown(
     """
@@ -194,15 +198,37 @@ h1, h2, h3, .brand-wordmark {
 )
 
 
+def verify_in_sqlite(username: str, password: str):
+    """Checks delivery_customer in db.sqlite3 as a fallback verification."""
+    if not os.path.exists(DB_PATH):
+        return None
+    conn = None
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM delivery_customer WHERE username = ? AND password = ? LIMIT 1",
+            (username, password),
+        )
+        row = cursor.fetchone()
+        if row:
+            return dict(row)
+        return None
+    except sqlite3.Error:
+        return None
+    finally:
+        if conn:
+            conn.close()
+
+
 def authenticate_user(username: str, password: str):
     """Fetches Django CSRF token from /open_signin and submits credentials to /signin."""
     session = requests.Session()
     try:
-        # Step 1: GET /open_signin to obtain Django's csrftoken cookie
         session.get(f"{DJANGO_URL}/open_signin", timeout=5)
         csrf_token = session.cookies.get("csrftoken", "")
 
-        # Step 2: POST username & password matching your HTML form inputs
         payload = {
             "csrfmiddlewaretoken": csrf_token,
             "username": username,
@@ -265,11 +291,12 @@ with st.container(border=True):
         st.switch_page("landingpage.py")
 
     if submitted:
-        if not username.strip() or not password.strip():
+        clean_user = username.strip()
+        if not clean_user or not password.strip():
             st.warning("Please enter both your username and password.")
         else:
             with st.spinner("Verifying credentials..."):
-                res, auth_session = authenticate_user(username.strip(), password)
+                res, auth_session = authenticate_user(clean_user, password)
 
             if res is None:
                 st.error("Unable to connect to the JOBIFY server at 127.0.0.1:8000. Ensure Django is running.")
@@ -277,18 +304,39 @@ with st.container(border=True):
                 final_url = res.url.lower()
                 page_text = res.text.lower()
 
-                # Persist session data for downstream Streamlit pages
-                st.session_state["username"] = username.strip()
+                st.session_state["username"] = clean_user
                 st.session_state["django_cookies"] = auth_session.cookies.get_dict()
 
-                if "admin_home" in final_url or "admin dashboard" in page_text:
+                is_admin_response = (
+                    "admin_home" in final_url
+                    or "admin dashboard" in page_text
+                    or "hiring dashboard" in page_text
+                )
+                is_seeker_response = (
+                    "job_seeker_home" in final_url
+                    or "job seeker dashboard" in page_text
+                    or f"welcome, {clean_user.lower()}" in page_text
+                    or f"/{clean_user.lower()}" in final_url
+                )
+
+                if is_admin_response:
                     st.session_state["role"] = "admin"
                     st.switch_page("pages/admin_home.py")
-                elif "job_seeker_home" in final_url or f"/{username.strip().lower()}" in final_url or res.status_code == 200 and "invalid" not in page_text and "signin" not in final_url:
+                elif is_seeker_response:
                     st.session_state["role"] = "job_seeker"
                     st.switch_page("pages/job_seeker_home.py")
                 else:
-                    st.error("Invalid username or password. Please try again.")
+                    # Fallback check against db.sqlite3 in case Django returned a custom template
+                    customer_record = verify_in_sqlite(clean_user, password)
+                    if customer_record is not None:
+                        if clean_user.lower() == "admin" or customer_record.get("is_admin"):
+                            st.session_state["role"] = "admin"
+                            st.switch_page("pages/admin_home.py")
+                        else:
+                            st.session_state["role"] = "job_seeker"
+                            st.switch_page("pages/job_seeker_home.py")
+                    else:
+                        st.error("Invalid username or password. Please try again.")
 
     st.markdown(
         """
